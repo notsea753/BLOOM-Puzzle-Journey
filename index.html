@@ -3,322 +3,1043 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>BLOOM Puzzle Journey</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#07152f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<title>BLOOM — Puzzle Journey</title>
+
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;
- background:radial-gradient(ellipse at top,#19365b,#050d20 75%);
- color:#f5d58a;
- font-family:Arial,sans-serif;
- min-height:100dvh;
- text-align:center;
- padding:20px 16px;
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
 }
-main{max-width:480px;margin:auto}
-h1{font-family:Georgia,serif;font-size:48px;letter-spacing:5px;margin:12px 0 0}
-h2{font-family:Georgia,serif}
-.subtitle{font-family:Georgia,serif;font-style:italic;font-size:22px;margin-bottom:35px}
-.logo{font-size:76px;margin-top:35px}
-button{
- background:linear-gradient(145deg,#ffe7a3,#c28c30);
- color:#101b30;
- border:1px solid #ffe3a0;
- border-radius:14px;
- padding:15px;
- font-size:16px;
- font-weight:bold;
- cursor:pointer;
+
+:root {
+    --gold-light: #fff3c2;
+    --gold: #e9b94d;
+    --gold-dark: #96601c;
+    --navy: #07152f;
+    --cream: #fff0ce;
 }
-.menu button{display:block;width:100%;margin:12px 0}
-.top{display:flex;justify-content:space-between;align-items:center}
-.gold{border:1px solid #ad873f;border-radius:24px;padding:10px 18px}
-.panel{
- background:#10213b;
- border:1px solid #98723a;
- border-radius:18px;
- padding:18px;
- margin:16px 0;
+
+body {
+    margin: 0;
+    background: #07152f;
+    color: var(--cream);
+    font-family: Arial, sans-serif;
+    overscroll-behavior: none;
 }
-.map{width:100%;margin:8px 0}
-.levels{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.levels button{padding:14px 4px}
-button:disabled{opacity:.35;cursor:default}
-#board{
- display:grid;
- width:100%;
- aspect-ratio:1;
- gap:2px;
- background:#071020;
- border:2px solid #d4ad55;
- border-radius:10px;
- overflow:hidden;
- margin:18px auto;
+
+button {
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
 }
-.tile{
- min-width:0;
- min-height:0;
- border:1px solid #ffffff35;
- border-radius:2px;
- padding:0;
- background-repeat:no-repeat;
- touch-action:manipulation;
+
+button:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 4px;
 }
-.selected{outline:3px solid #ffe182;outline-offset:-3px}
-.correct{border-color:#70c995}
-.actions{display:flex;gap:10px}
-.actions button{flex:1}
-.small{font-size:13px;color:#c9bfa9}
-[hidden]{display:none!important}
+
+button:active {
+    transform: scale(.96);
+}
+
+.app {
+    position: relative;
+    width: 100%;
+    max-width: 600px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: auto;
+    isolation: isolate;
+    overflow: hidden;
+    background: #07152f;
+}
+
+.background {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background-image: url("menu-bg.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+        180deg,
+        rgba(2,10,32,.12),
+        transparent 35%,
+        rgba(2,10,32,.08) 65%,
+        rgba(2,10,32,.35)
+    );
+}
+
+.home {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding:
+        max(16px, env(safe-area-inset-top))
+        20px
+        max(22px, env(safe-area-inset-bottom));
+}
+
+.top-bar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 14px;
+}
+
+.balance {
+    height: 43px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 2px solid #d9a747;
+    border-radius: 30px;
+    background: linear-gradient(
+        #203c65,
+        #061329
+    );
+    box-shadow:
+        0 4px 12px #0008,
+        inset 0 1px 3px #ffffff55;
+    padding: 2px;
+}
+
+.coin {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    border: 2px solid #ffe6a1;
+    background: radial-gradient(
+        circle at 35% 25%,
+        #fff5bc,
+        #ffc43c 40%,
+        #b56c08 85%
+    );
+    box-shadow:
+        inset 0 0 0 3px #d89a22,
+        0 2px 5px #0008;
+    display: grid;
+    place-items: center;
+}
+
+.coin svg {
+    width: 22px;
+    height: 22px;
+    fill: #b87914;
+    stroke: #fff1a5;
+    stroke-width: .5;
+}
+
+.balance-value {
+    min-width: 45px;
+    text-align: center;
+    font-size: 21px;
+    font-weight: bold;
+    color: #fff8e7;
+    text-shadow: 0 2px 3px #000;
+}
+
+.add-gold {
+    width: 35px;
+    height: 35px;
+    padding: 0;
+    border: 2px solid #ffe3a0;
+    border-radius: 50%;
+    color: #fff4ba;
+    font-size: 29px;
+    font-weight: bold;
+    line-height: 1;
+    background: linear-gradient(
+        #78bb39,
+        #245f16 60%,
+        #153e0c
+    );
+    box-shadow: inset 0 2px 3px #ffffff66;
+}
+
+.settings {
+    width: 47px;
+    height: 47px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 2px solid #f4ce76;
+    border-radius: 50%;
+    background: linear-gradient(
+        #29466b,
+        #06132b 70%
+    );
+    box-shadow:
+        0 4px 9px #0009,
+        inset 0 1px 3px #ffffff66;
+}
+
+.settings svg {
+    width: 27px;
+    height: 27px;
+}
+
+.brand {
+    width: 100%;
+    margin-top: clamp(18px, 4vh, 40px);
+    text-align: center;
+}
+
+.brand-logo {
+    display: block;
+    width: clamp(100px, 30vw, 145px);
+    height: auto;
+    margin: 0 auto 5px;
+    filter: drop-shadow(0 5px 5px #0008);
+}
+
+.brand h1 {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: normal;
+    font-size: clamp(49px, 15vw, 82px);
+    line-height: 1.05;
+    letter-spacing: 1px;
+    color: #f4ca6d;
+    background: linear-gradient(
+        180deg,
+        #fff9df 5%,
+        #ffe7a0 28%,
+        #d69a31 55%,
+        #ffdf88 78%,
+        #b9791b
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: .4px #ffe7a2;
+    filter: drop-shadow(0 4px 2px #0009);
+}
+
+.subtitle {
+    margin-top: 6px;
+    font-family: Georgia, serif;
+    font-size: clamp(13px, 4.5vw, 23px);
+    letter-spacing: 2px;
+    color: #fff0c2;
+    text-shadow: 0 2px 5px #000;
+}
+
+.ornament {
+    width: 75%;
+    max-width: 290px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 8px auto 0;
+}
+
+.ornament::before,
+.ornament::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        #ffdb83,
+        transparent
+    );
+}
+
+.diamond {
+    width: 8px;
+    height: 8px;
+    background: #f8d27c;
+    transform: rotate(45deg);
+    box-shadow: 0 0 8px #ffb52c;
+}
+
+.menu {
+    width: 100%;
+    max-width: 340px;
+    margin-top: auto;
+    margin-bottom: auto;
+    padding: 30px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 13px;
+}
+
+.play-button {
+    position: relative;
+    width: 100%;
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 17px;
+    padding: 10px 20px;
+    margin-bottom: 7px;
+    border: 3px solid #ffe8a0;
+    border-radius: 45px;
+    color: #2e1b06;
+    background: linear-gradient(
+        180deg,
+        #fff9d4 0%,
+        #ffe07d 22%,
+        #ffbf29 49%,
+        #e6a01a 51%,
+        #ffca46 83%,
+        #c8830d 100%
+    );
+    box-shadow:
+        0 0 0 2px #a56714,
+        0 5px 0 2px #74430c,
+        0 9px 20px #0009,
+        inset 0 2px 5px #fff,
+        inset 0 -3px 4px #a35d17;
+    transition: transform .15s ease;
+}
+
+.play-button svg {
+    width: 29px;
+    height: 29px;
+    fill: #302009;
+}
+
+.play-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.play-title {
+    font-family: Georgia, serif;
+    font-size: 32px;
+    font-weight: bold;
+    line-height: 1.1;
+}
+
+.play-level {
+    font-size: 13px;
+    font-weight: bold;
+    margin-top: 3px;
+}
+
+.menu-button {
+    width: 90%;
+    min-height: 57px;
+    display: grid;
+    grid-template-columns: 34px 1fr 18px;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 17px;
+    border: 2px solid #efc76c;
+    border-radius: 35px;
+    color: #fff0c9;
+    background: linear-gradient(
+        180deg,
+        #36557c,
+        #142b4e 38%,
+        #07152d 75%,
+        #172a44
+    );
+    box-shadow:
+        0 0 0 1px #96601c,
+        0 4px 0 #704712,
+        0 6px 12px #0008,
+        inset 0 2px 4px #ffffff40;
+    transition: transform .15s ease;
+}
+
+.menu-button svg {
+    width: 30px;
+    height: 30px;
+}
+
+.menu-button span {
+    font-family: Georgia, serif;
+    font-size: 20px;
+    font-weight: bold;
+    text-align: center;
+    text-shadow: 0 2px 3px #000;
+}
+
+.menu-button .arrow {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: #f5ce77;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.footer {
+    width: 100%;
+    text-align: center;
+    padding-top: 5px;
+}
+
+.footer span {
+    display: inline-block;
+    padding: 7px 15px;
+    border-radius: 20px;
+    background: #07152f88;
+    color: #f8e6bb;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-shadow: 0 1px 3px #000;
+}
+
+.notice {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+    background: #02091ac9;
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+}
+
+.notice-card {
+    width: 100%;
+    max-width: 340px;
+    padding: 30px 24px;
+    text-align: center;
+    border: 2px solid #dcb35d;
+    border-radius: 24px;
+    background: linear-gradient(
+        #203b60,
+        #07152f
+    );
+    box-shadow: 0 15px 45px #0009;
+}
+
+.notice-card h2 {
+    margin: 0 0 15px;
+    font-family: Georgia, serif;
+    font-size: 27px;
+    color: #ffdf94;
+}
+
+.notice-card p {
+    font-size: 15px;
+    line-height: 1.7;
+    color: #f3e6cc;
+}
+
+.close-button {
+    width: 100%;
+    min-height: 48px;
+    margin-top: 15px;
+    border: 2px solid #ffe6a0;
+    border-radius: 26px;
+    color: #382409;
+    font-weight: bold;
+    background: linear-gradient(
+        #fff0b3,
+        #dba53a
+    );
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media (max-height: 700px) {
+    .brand {
+        margin-top: 12px;
+    }
+
+    .brand-logo {
+        width: 90px;
+    }
+
+    .brand h1 {
+        font-size: 52px;
+    }
+
+    .menu {
+        padding: 20px 0;
+        gap: 10px;
+    }
+
+    .play-button {
+        min-height: 65px;
+    }
+
+    .menu-button {
+        min-height: 49px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+}
+
 </style>
 </head>
+
 <body>
-<main>
-<div class="top">
-<span>BLOOM 2.0</span>
-<span class="gold">🪙 <span id="coins">500</span></span>
+
+<!-- Ortak altın renk tanımları -->
+
+<svg width="0" height="0"
+     aria-hidden="true"
+     style="position:absolute">
+
+<defs>
+
+<linearGradient id="iconGold"
+    x1="0%" y1="0%"
+    x2="100%" y2="100%">
+
+    <stop offset="0%" stop-color="#fff5c6"/>
+    <stop offset="40%" stop-color="#f7cb65"/>
+    <stop offset="75%" stop-color="#d28c22"/>
+    <stop offset="100%" stop-color="#ffdc80"/>
+
+</linearGradient>
+
+<linearGradient id="logoGold"
+    x1="0%" y1="0%"
+    x2="85%" y2="100%">
+
+    <stop offset="0%" stop-color="#fffbe3"/>
+    <stop offset="30%" stop-color="#ffe69b"/>
+    <stop offset="60%" stop-color="#e5aa36"/>
+    <stop offset="100%" stop-color="#a66715"/>
+
+</linearGradient>
+
+<linearGradient id="leafGold"
+    x1="0%" y1="0%"
+    x2="100%" y2="100%">
+
+    <stop offset="0%" stop-color="#fff1a4"/>
+    <stop offset="55%" stop-color="#c99531"/>
+    <stop offset="100%" stop-color="#795014"/>
+
+</linearGradient>
+
+</defs>
+</svg>
+
+<div class="app">
+
+    <div class="background"></div>
+    <div class="shade"></div>
+
+    <main class="home">
+
+        <header class="top-bar">
+
+            <div class="balance">
+
+                <div class="coin"
+                     aria-hidden="true">
+
+                    <svg viewBox="0 0 24 24">
+
+                        <path d="
+                            M12 2
+                            C16 5 16 8 12 11
+                            C8 8 8 5 12 2
+                            M22 12
+                            C19 16 16 16 13 12
+                            C16 8 19 8 22 12
+                            M12 22
+                            C8 19 8 16 12 13
+                            C16 16 16 19 12 22
+                            M2 12
+                            C5 8 8 8 11 12
+                            C8 16 5 16 2 12
+                        "/>
+
+                    </svg>
+
+                </div>
+
+                <span class="balance-value"
+                      id="goldBalance"
+                      aria-label="Altın bakiyesi: 500">
+                    500
+                </span>
+
+                <button class="add-gold"
+                        type="button"
+                        data-page="shop"
+                        aria-label="Altın satın al">
+                    +
+                </button>
+
+            </div>
+
+            <button class="settings"
+                    type="button"
+                    data-page="settings"
+                    aria-label="Ayarlar">
+
+                <svg viewBox="0 0 24 24"
+                     fill="url(#iconGold)"
+                     aria-hidden="true">
+
+                    <path d="
+                        M10 1 H14 L15 4
+                        L17 5 L20 4 L22 8
+                        L20 10 V14 L22 16
+                        L20 20 L17 19 L15 20
+                        L14 23 H10 L9 20
+                        L7 19 L4 20 L2 16
+                        L4 14 V10 L2 8
+                        L4 4 L7 5 L9 4 Z
+                    "/>
+
+                    <circle cx="12" cy="12"
+                            r="4"
+                            fill="#0b1c37"/>
+
+                </svg>
+
+            </button>
+
+        </header>
+
+        <section class="brand">
+
+            <svg class="brand-logo"
+                 viewBox="0 0 160 145"
+                 aria-hidden="true">
+
+                <g fill="url(#leafGold)"
+                   stroke="#f4d181"
+                   stroke-width=".7">
+
+                    <path d="
+                        M78 115
+                        Q24 125 9 79
+                        Q55 76 78 115 Z
+                    "/>
+
+                    <path d="
+                        M82 115
+                        Q136 125 151 79
+                        Q105 76 82 115 Z
+                    "/>
+
+                    <path d="
+                        M55 101
+                        Q10 89 18 43
+                        Q58 58 55 101 Z
+                    "/>
+
+                    <path d="
+                        M105 101
+                        Q150 89 142 43
+                        Q102 58 105 101 Z
+                    "/>
+
+                </g>
+
+                <g transform="translate(80 65)">
+
+                    <g fill="#98601a"
+                       transform="translate(0 5)">
+
+                        <ellipse cy="-25"
+                                 rx="17" ry="35"/>
+
+                        <ellipse cy="-25"
+                                 rx="17" ry="35"
+                                 transform="rotate(60)"/>
+
+                        <ellipse cy="-25"
+                                 rx="17" ry="35"
+                                 transform="rotate(120)"/>
+
+                        <ellipse cy="-25"
+                                 rx="17" ry="35"
+                                 transform="rotate(180)"/>
+
+                        <ellipse cy="-25"
+                                 rx="17" ry="35"
+                                 transform="rotate(240)"/>
+
+                        <ellipse cy="-25"
+                                 rx="17" ry="35"
+                                 transform="rotate(300)"/>
+
+                    </g>
+
+                    <g fill="url(#logoGold)"
+                       stroke="#ffe7a0"
+                       stroke-width="1.3">
+
+                        <ellipse cy="-25"
+                                 rx="17" ry="35"/>
+
+                        <ellipse cy="-25"
+                                 rx="17" ry="35"
+                                 transform="rotate(60)"/>
+
+                        <ellipse cy="-25"
+                                 rx="17" ry="35"
+                                 transform="rotate(120)"/>
+
+                        <ellipse cy="-25"
+                                 rx="17" ry="35"
+                                 transform="rotate(180)"/>
+
+                        <ellipse cy="-25"
+                                 rx="17" ry="35"
+                                 transform="rotate(240)"/>
+
+                        <ellipse cy="-25"
+                                 rx="17" ry="35"
+                                 transform="rotate(300)"/>
+
+                    </g>
+
+                    <circle r="19"
+                            fill="#ac711c"
+                            stroke="#ffe2a0"
+                            stroke-width="2"/>
+
+                    <circle r="14"
+                            fill="url(#logoGold)"
+                            stroke="#fff0b9"/>
+
+                    <circle cx="-4" cy="-5"
+                            r="4"
+                            fill="#fff9df"
+                            opacity=".8"/>
+
+                </g>
+
+            </svg>
+
+            <h1>BLOOM</h1>
+
+            <div class="subtitle">
+                PUZZLE JOURNEY
+            </div>
+
+            <div class="ornament">
+                <div class="diamond"></div>
+            </div>
+
+        </section>
+
+        <nav class="menu"
+             aria-label="Ana menü">
+
+            <button class="play-button"
+                    type="button"
+                    data-page="play">
+
+                <svg viewBox="0 0 24 24"
+                     aria-hidden="true">
+                    <path d="
+                        M5 3
+                        Q4 2 4 4
+                        V20
+                        Q4 22 6 21
+                        L21 13
+                        Q23 12 21 11 Z
+                    "/>
+                </svg>
+
+                <span class="play-label">
+                    <span class="play-title">Oyna</span>
+                    <span class="play-level">Bölüm 1</span>
+                </span>
+
+            </button>
+
+            <button class="menu-button"
+                    type="button"
+                    data-page="journeys">
+
+                <svg viewBox="0 0 32 32"
+                     fill="url(#iconGold)"
+                     aria-hidden="true">
+
+                    <path d="
+                        M2 8 L11 4
+                        L21 8 L30 4
+                        V26 L21 30
+                        L11 26 L2 30 Z
+                    "/>
+
+                    <path d="M11 5 V26 M21 9 V29"
+                          stroke="#855415"
+                          stroke-width="1.5"/>
+
+                    <path d="
+                        M16 1
+                        C10 1 8 7 11 12
+                        L16 19 L21 12
+                        C24 7 22 1 16 1 Z
+                    "
+                    fill="#fff0b1"
+                    stroke="#9a6518"/>
+
+                    <circle cx="16" cy="7"
+                            r="3"
+                            fill="#80501a"/>
+
+                </svg>
+
+                <span>Yolculuklar</span>
+
+                <svg class="arrow"
+                     viewBox="0 0 16 16"
+                     aria-hidden="true">
+                    <path d="M5 2 L11 8 L5 14"/>
+                </svg>
+
+            </button>
+
+            <button class="menu-button"
+                    type="button"
+                    data-page="collection">
+
+                <svg viewBox="0 0 32 32"
+                     aria-hidden="true">
+
+                    <rect x="2" y="4"
+                          width="28" height="24"
+                          rx="3"
+                          fill="url(#iconGold)"/>
+
+                    <rect x="5" y="7"
+                          width="22" height="18"
+                          rx="1"
+                          fill="#102743"/>
+
+                    <circle cx="11" cy="12"
+                            r="3"
+                            fill="#ffe39a"/>
+
+                    <path d="
+                        M6 24 L13 16 L17 20
+                        L22 12 L27 24 Z
+                    "
+                    fill="url(#iconGold)"/>
+
+                </svg>
+
+                <span>Koleksiyon</span>
+
+                <svg class="arrow"
+                     viewBox="0 0 16 16"
+                     aria-hidden="true">
+                    <path d="M5 2 L11 8 L5 14"/>
+                </svg>
+
+            </button>
+
+            <button class="menu-button"
+                    type="button"
+                    data-page="shop">
+
+                <svg viewBox="0 0 32 32"
+                     aria-hidden="true">
+
+                    <path d="
+                        M5 10 H27
+                        L30 29 H2 Z
+                    "
+                    fill="url(#iconGold)"
+                    stroke="#ffe6a1"/>
+
+                    <path d="
+                        M11 13 V8
+                        C11 0 21 0 21 8
+                        V13
+                    "
+                    fill="none"
+                    stroke="#ffe6a1"
+                    stroke-width="3"/>
+
+                    <circle cx="11" cy="13"
+                            r="2"
+                            fill="#895618"/>
+
+                    <circle cx="21" cy="13"
+                            r="2"
+                            fill="#895618"/>
+
+                </svg>
+
+                <span>Mağaza</span>
+
+                <svg class="arrow"
+                     viewBox="0 0 16 16"
+                     aria-hidden="true">
+                    <path d="M5 2 L11 8 L5 14"/>
+                </svg>
+
+            </button>
+
+        </nav>
+
+        <footer class="footer">
+            <span>BLOOM · 2.0</span>
+        </footer>
+
+    </main>
+
 </div>
 
-<section id="home">
-<div class="logo">🌼</div>
-<h1>BLOOM</h1>
-<div class="subtitle">Puzzle Journey</div>
-<div class="menu">
-<button onclick="start(save.next)">Yolculuğa Devam Et ▶</button>
-<button onclick="maps()">🗺 Yol Haritaları</button>
-<button onclick="collection()">🖼 Koleksiyon</button>
-<button onclick="show('settings')">⚙ Ayarlar</button>
+<!-- Henüz geliştirilmeyen ekranlar için
+     bilgilendirme penceresi -->
+
+<div class="notice"
+     id="notice"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="noticeTitle"
+     hidden>
+
+    <div class="notice-card">
+
+        <h2 id="noticeTitle"></h2>
+
+        <p id="noticeText"></p>
+
+        <button class="close-button"
+                id="closeNotice"
+                type="button">
+            Ana Menüye Dön
+        </button>
+
+    </div>
+
 </div>
-<p class="small">250 Bölüm • 5 Yolculuk</p>
-</section>
-
-<section id="maps" hidden>
-<h2>Yol Haritaları</h2>
-<div id="mapList"></div>
-<button onclick="show('home')">Ana Menü</button>
-</section>
-
-<section id="levels" hidden>
-<h2 id="mapTitle"></h2>
-<div class="levels" id="levelList"></div>
-<br>
-<button onclick="maps()">Geri</button>
-</section>
-
-<section id="game" hidden>
-<h2 id="levelTitle"></h2>
-<p id="progress"></p>
-<div id="board"></div>
-<div class="actions">
-<button onclick="hint()">💡 İpucu −100</button>
-<button onclick="preview()">🖼 Görsel</button>
-</div>
-<p id="message"></p>
-<button onclick="show('home')">Ana Menü</button>
-</section>
-
-<section id="win" hidden>
-<div class="logo">🏆</div>
-<h2>Tebrikler!</h2>
-<p id="reward"></p>
-<div class="menu">
-<button id="nextButton" onclick="start(current+1)">Sonraki Bölüm</button>
-<button onclick="show('home')">Ana Menü</button>
-</div>
-</section>
-
-<section id="collection" hidden>
-<h2>Koleksiyon</h2>
-<div class="panel" id="collectionInfo"></div>
-<button onclick="show('home')">Ana Menü</button>
-</section>
-
-<section id="settings" hidden>
-<h2>Ayarlar</h2>
-<div class="panel">
-<p>BLOOM Puzzle Journey 2.0</p>
-<p>Oyun ilerlemesi otomatik kaydedilir.</p>
-</div>
-<button onclick="show('home')">Ana Menü</button>
-</section>
-</main>
 
 <script>
-let save={coins:500,next:1,done:[],boards:{}};
-try{
- const stored=JSON.parse(localStorage.getItem('bloom-v1'));
- if(stored) save={...save,...stored};
-}catch(e){}
 
-let current=1,cols=3,rows=3;
-let pieces=[],selected=-1,image='',timer;
-const $=id=>document.getElementById(id);
+"use strict";
 
-function persist(){
- try{localStorage.setItem('bloom-v1',JSON.stringify(save));}catch(e){}
- $('coins').textContent=save.coins;
+const pages = {
+
+    play: {
+        title: "Bölüm 1",
+        text: "İlk yapboz bölümü henüz geliştirilmedi."
+    },
+
+    journeys: {
+        title: "Yolculuklar",
+        text: "Beş yolculuk haritamız ilerleyen geliştirme aşamasında açılacak."
+    },
+
+    collection: {
+        title: "Koleksiyon",
+        text: "Tamamladığın yapbozlar burada sergilenecek."
+    },
+
+    shop: {
+        title: "Mağaza",
+        text: "Altın paketleri ve satın alma sistemi henüz etkin değil."
+    },
+
+    settings: {
+        title: "Ayarlar",
+        text: "Ses, müzik, titreşim ve dil seçenekleri henüz etkin değil."
+    }
+
+};
+
+const notice = document.getElementById("notice");
+const noticeTitle = document.getElementById("noticeTitle");
+const noticeText = document.getElementById("noticeText");
+const closeNotice = document.getElementById("closeNotice");
+const home = document.querySelector(".home");
+
+let lastButton = null;
+
+function openPage(page, button) {
+
+    const content = pages[page];
+
+    if (!content) return;
+
+    lastButton = button;
+
+    noticeTitle.textContent = content.title;
+    noticeText.textContent = content.text;
+
+    notice.hidden = false;
+    home.inert = true;
+
+    closeNotice.focus();
+
 }
 
-function show(id){
- clearTimeout(timer);
- document.querySelectorAll('section').forEach(s=>s.hidden=true);
- $(id).hidden=false;
+function closePage() {
+
+    notice.hidden = true;
+    home.inert = false;
+
+    if (lastButton) {
+        lastButton.focus();
+    }
+
 }
 
-function maps(){
- show('maps');
- $('mapList').innerHTML='';
- for(let i=0;i<5;i++){
- const b=document.createElement('button');
- b.className='map';
- b.textContent=(i+1)+'. Yolculuk • '+(i*50+1)+'–'+(i*50+50);
- b.disabled=save.next<i*50+1;
- b.onclick=()=>levels(i);
- $('mapList').appendChild(b);
- }
-}
+document.querySelectorAll("[data-page]")
+    .forEach(function(button) {
 
-function levels(i){
- show('levels');
- $('mapTitle').textContent=(i+1)+'. Yolculuk';
- $('levelList').innerHTML='';
- for(let n=i*50+1;n<=i*50+50;n++){
- const b=document.createElement('button');
- b.textContent=n>save.next?'🔒':save.done.includes(n)?n+' ✓':n;
- b.disabled=n>save.next;
- b.onclick=()=>start(n);
- $('levelList').appendChild(b);
- }
-}
+        button.addEventListener("click", function() {
 
-function makeImage(n){
- const c=document.createElement('canvas');
- c.width=800;c.height=800;
- const x=c.getContext('2d');
- const hue=(n*47)%360;
- const g=x.createLinearGradient(0,0,800,800);
- g.addColorStop(0,'hsl('+hue+',75%,65%)');
- g.addColorStop(1,'hsl('+((hue+100)%360)+',70%,20%)');
- x.fillStyle=g;x.fillRect(0,0,800,800);
- for(let i=0;i<48;i++){
- const a=i*2.39996;
- const r=35+Math.sqrt(i)*51;
- const px=400+Math.cos(a)*r;
- const py=400+Math.sin(a)*r;
- x.save();x.translate(px,py);x.rotate(a);
- for(let j=0;j<6;j++){
- x.rotate(Math.PI/3);
- x.fillStyle='hsl('+((hue+i*13+j*5)%360)+',85%,72%)';
- x.beginPath();
- x.ellipse(0,20,13+i%8,32,0,0,Math.PI*2);
- x.fill();
- }
- x.fillStyle='#ffe6a0';
- x.beginPath();x.arc(0,0,12,0,Math.PI*2);x.fill();
- x.restore();
- }
- return c.toDataURL();
-}
+            openPage(button.dataset.page, button);
 
-function start(n){
- if(n<1||n>250||n>save.next)return;
- current=n;
- const sizes=[[3,3],[4,4],[8,4],[8,8],[10,10]];
- [cols,rows]=sizes[Math.floor((n-1)/50)];
- image=makeImage(n);
- const count=cols*rows;
- pieces=save.boards[n]?.slice()||Array.from({length:count},(_,i)=>i);
- if(!save.boards[n]){
- do{
- for(let i=count-1;i>0;i--){
- const j=Math.floor(Math.random()*(i+1));
- [pieces[i],pieces[j]]=[pieces[j],pieces[i]];
- }
- }while(pieces.every((v,i)=>v===i));
- }
- selected=-1;
- $('levelTitle').textContent='Bölüm '+n;
- $('message').textContent='İki parçaya dokunarak yerlerini değiştir.';
- show('game');
- render();
-}
+        });
 
-function render(){
- const board=$('board');
- board.innerHTML='';
- board.style.gridTemplateColumns='repeat('+cols+',1fr)';
- board.style.gridTemplateRows='repeat('+rows+',1fr)';
- pieces.forEach((v,i)=>{
- const b=document.createElement('button');
- b.className='tile'+(i===selected?' selected':'')+(v===i?' correct':'');
- b.style.backgroundImage='url('+image+')';
- b.style.backgroundSize=(cols*100)+'% '+(rows*100)+'%';
- b.style.backgroundPosition=((v%cols)/(cols-1)*100)+'% '+(Math.floor(v/cols)/(rows-1)*100)+'%';
- b.onclick=()=>choose(i);
- board.appendChild(b);
- });
- $('progress').textContent=pieces.filter((v,i)=>v===i).length+' / '+pieces.length+' doğru parça';
- save.boards[current]=pieces.slice();
- persist();
-}
+    });
 
-function choose(i){
- if(selected===-1){selected=i;render();return;}
- [pieces[selected],pieces[i]]=[pieces[i],pieces[selected]];
- selected=-1;
- render();check();
-}
+closeNotice.addEventListener("click", closePage);
 
-function hint(){
- if(save.coins<100){
- $('message').textContent='Yeterli altın yok.';
- return;
- }
- const i=pieces.findIndex((v,k)=>v!==k);
- if(i===-1)return;
- const j=pieces.indexOf(i);
- save.coins-=100;
- [pieces[i],pieces[j]]=[pieces[j],pieces[i]];
- selected=-1;
- render();check();
-}
+notice.addEventListener("click", function(event) {
 
-function preview(){
- const board=$('board');
- clearTimeout(timer);
- board.innerHTML='';
- board.style.backgroundImage='url('+image+')';
- board.style.backgroundSize='100% 100%';
- timer=setTimeout(()=>{
- board.style.backgroundImage='';
- render();
- },2000);
-}
+    if (event.target === notice) {
+        closePage();
+    }
 
-function check(){
- if(!pieces.every((v,i)=>v===i))return;
- let reward=0;
- if(!save.done.includes(current)){
- save.done.push(current);
- reward=300;
- if(save.done.length%10===0)reward+=500;
- save.coins+=reward;
- save.next=Math.min(250,Math.max(save.next,current+1));
- }
- delete save.boards[current];
- persist();
- $('reward').textContent=reward?'+'+reward+' altın kazandın!':'Bölümü tekrar tamamladın!';
- $('nextButton').hidden=current===250;
- show('win');
-}
+});
 
-function collection(){
- show('collection');
- $('collectionInfo').textContent=save.done.length+' / 250 bölüm tamamlandı.';
-}
+document.addEventListener("keydown", function(event) {
 
-persist();
+    if (event.key === "Escape" && !notice.hidden) {
+        closePage();
+    }
+
+});
+
 </script>
+
 </body>
 </html>
