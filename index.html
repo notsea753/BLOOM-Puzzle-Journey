@@ -1,0 +1,324 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BLOOM Puzzle Journey</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:radial-gradient(ellipse at top,#19365b,#050d20 75%);
+ color:#f5d58a;
+ font-family:Arial,sans-serif;
+ min-height:100dvh;
+ text-align:center;
+ padding:20px 16px;
+}
+main{max-width:480px;margin:auto}
+h1{font-family:Georgia,serif;font-size:48px;letter-spacing:5px;margin:12px 0 0}
+h2{font-family:Georgia,serif}
+.subtitle{font-family:Georgia,serif;font-style:italic;font-size:22px;margin-bottom:35px}
+.logo{font-size:76px;margin-top:35px}
+button{
+ background:linear-gradient(145deg,#ffe7a3,#c28c30);
+ color:#101b30;
+ border:1px solid #ffe3a0;
+ border-radius:14px;
+ padding:15px;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
+}
+.menu button{display:block;width:100%;margin:12px 0}
+.top{display:flex;justify-content:space-between;align-items:center}
+.gold{border:1px solid #ad873f;border-radius:24px;padding:10px 18px}
+.panel{
+ background:#10213b;
+ border:1px solid #98723a;
+ border-radius:18px;
+ padding:18px;
+ margin:16px 0;
+}
+.map{width:100%;margin:8px 0}
+.levels{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.levels button{padding:14px 4px}
+button:disabled{opacity:.35;cursor:default}
+#board{
+ display:grid;
+ width:100%;
+ aspect-ratio:1;
+ gap:2px;
+ background:#071020;
+ border:2px solid #d4ad55;
+ border-radius:10px;
+ overflow:hidden;
+ margin:18px auto;
+}
+.tile{
+ min-width:0;
+ min-height:0;
+ border:1px solid #ffffff35;
+ border-radius:2px;
+ padding:0;
+ background-repeat:no-repeat;
+ touch-action:manipulation;
+}
+.selected{outline:3px solid #ffe182;outline-offset:-3px}
+.correct{border-color:#70c995}
+.actions{display:flex;gap:10px}
+.actions button{flex:1}
+.small{font-size:13px;color:#c9bfa9}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+<span>BLOOM 2.0</span>
+<span class="gold">🪙 <span id="coins">500</span></span>
+</div>
+
+<section id="home">
+<div class="logo">🌼</div>
+<h1>BLOOM</h1>
+<div class="subtitle">Puzzle Journey</div>
+<div class="menu">
+<button onclick="start(save.next)">Yolculuğa Devam Et ▶</button>
+<button onclick="maps()">🗺 Yol Haritaları</button>
+<button onclick="collection()">🖼 Koleksiyon</button>
+<button onclick="show('settings')">⚙ Ayarlar</button>
+</div>
+<p class="small">250 Bölüm • 5 Yolculuk</p>
+</section>
+
+<section id="maps" hidden>
+<h2>Yol Haritaları</h2>
+<div id="mapList"></div>
+<button onclick="show('home')">Ana Menü</button>
+</section>
+
+<section id="levels" hidden>
+<h2 id="mapTitle"></h2>
+<div class="levels" id="levelList"></div>
+<br>
+<button onclick="maps()">Geri</button>
+</section>
+
+<section id="game" hidden>
+<h2 id="levelTitle"></h2>
+<p id="progress"></p>
+<div id="board"></div>
+<div class="actions">
+<button onclick="hint()">💡 İpucu −100</button>
+<button onclick="preview()">🖼 Görsel</button>
+</div>
+<p id="message"></p>
+<button onclick="show('home')">Ana Menü</button>
+</section>
+
+<section id="win" hidden>
+<div class="logo">🏆</div>
+<h2>Tebrikler!</h2>
+<p id="reward"></p>
+<div class="menu">
+<button id="nextButton" onclick="start(current+1)">Sonraki Bölüm</button>
+<button onclick="show('home')">Ana Menü</button>
+</div>
+</section>
+
+<section id="collection" hidden>
+<h2>Koleksiyon</h2>
+<div class="panel" id="collectionInfo"></div>
+<button onclick="show('home')">Ana Menü</button>
+</section>
+
+<section id="settings" hidden>
+<h2>Ayarlar</h2>
+<div class="panel">
+<p>BLOOM Puzzle Journey 2.0</p>
+<p>Oyun ilerlemesi otomatik kaydedilir.</p>
+</div>
+<button onclick="show('home')">Ana Menü</button>
+</section>
+</main>
+
+<script>
+let save={coins:500,next:1,done:[],boards:{}};
+try{
+ const stored=JSON.parse(localStorage.getItem('bloom-v1'));
+ if(stored) save={...save,...stored};
+}catch(e){}
+
+let current=1,cols=3,rows=3;
+let pieces=[],selected=-1,image='',timer;
+const $=id=>document.getElementById(id);
+
+function persist(){
+ try{localStorage.setItem('bloom-v1',JSON.stringify(save));}catch(e){}
+ $('coins').textContent=save.coins;
+}
+
+function show(id){
+ clearTimeout(timer);
+ document.querySelectorAll('section').forEach(s=>s.hidden=true);
+ $(id).hidden=false;
+}
+
+function maps(){
+ show('maps');
+ $('mapList').innerHTML='';
+ for(let i=0;i<5;i++){
+ const b=document.createElement('button');
+ b.className='map';
+ b.textContent=(i+1)+'. Yolculuk • '+(i*50+1)+'–'+(i*50+50);
+ b.disabled=save.next<i*50+1;
+ b.onclick=()=>levels(i);
+ $('mapList').appendChild(b);
+ }
+}
+
+function levels(i){
+ show('levels');
+ $('mapTitle').textContent=(i+1)+'. Yolculuk';
+ $('levelList').innerHTML='';
+ for(let n=i*50+1;n<=i*50+50;n++){
+ const b=document.createElement('button');
+ b.textContent=n>save.next?'🔒':save.done.includes(n)?n+' ✓':n;
+ b.disabled=n>save.next;
+ b.onclick=()=>start(n);
+ $('levelList').appendChild(b);
+ }
+}
+
+function makeImage(n){
+ const c=document.createElement('canvas');
+ c.width=800;c.height=800;
+ const x=c.getContext('2d');
+ const hue=(n*47)%360;
+ const g=x.createLinearGradient(0,0,800,800);
+ g.addColorStop(0,'hsl('+hue+',75%,65%)');
+ g.addColorStop(1,'hsl('+((hue+100)%360)+',70%,20%)');
+ x.fillStyle=g;x.fillRect(0,0,800,800);
+ for(let i=0;i<48;i++){
+ const a=i*2.39996;
+ const r=35+Math.sqrt(i)*51;
+ const px=400+Math.cos(a)*r;
+ const py=400+Math.sin(a)*r;
+ x.save();x.translate(px,py);x.rotate(a);
+ for(let j=0;j<6;j++){
+ x.rotate(Math.PI/3);
+ x.fillStyle='hsl('+((hue+i*13+j*5)%360)+',85%,72%)';
+ x.beginPath();
+ x.ellipse(0,20,13+i%8,32,0,0,Math.PI*2);
+ x.fill();
+ }
+ x.fillStyle='#ffe6a0';
+ x.beginPath();x.arc(0,0,12,0,Math.PI*2);x.fill();
+ x.restore();
+ }
+ return c.toDataURL();
+}
+
+function start(n){
+ if(n<1||n>250||n>save.next)return;
+ current=n;
+ const sizes=[[3,3],[4,4],[8,4],[8,8],[10,10]];
+ [cols,rows]=sizes[Math.floor((n-1)/50)];
+ image=makeImage(n);
+ const count=cols*rows;
+ pieces=save.boards[n]?.slice()||Array.from({length:count},(_,i)=>i);
+ if(!save.boards[n]){
+ do{
+ for(let i=count-1;i>0;i--){
+ const j=Math.floor(Math.random()*(i+1));
+ [pieces[i],pieces[j]]=[pieces[j],pieces[i]];
+ }
+ }while(pieces.every((v,i)=>v===i));
+ }
+ selected=-1;
+ $('levelTitle').textContent='Bölüm '+n;
+ $('message').textContent='İki parçaya dokunarak yerlerini değiştir.';
+ show('game');
+ render();
+}
+
+function render(){
+ const board=$('board');
+ board.innerHTML='';
+ board.style.gridTemplateColumns='repeat('+cols+',1fr)';
+ board.style.gridTemplateRows='repeat('+rows+',1fr)';
+ pieces.forEach((v,i)=>{
+ const b=document.createElement('button');
+ b.className='tile'+(i===selected?' selected':'')+(v===i?' correct':'');
+ b.style.backgroundImage='url('+image+')';
+ b.style.backgroundSize=(cols*100)+'% '+(rows*100)+'%';
+ b.style.backgroundPosition=((v%cols)/(cols-1)*100)+'% '+(Math.floor(v/cols)/(rows-1)*100)+'%';
+ b.onclick=()=>choose(i);
+ board.appendChild(b);
+ });
+ $('progress').textContent=pieces.filter((v,i)=>v===i).length+' / '+pieces.length+' doğru parça';
+ save.boards[current]=pieces.slice();
+ persist();
+}
+
+function choose(i){
+ if(selected===-1){selected=i;render();return;}
+ [pieces[selected],pieces[i]]=[pieces[i],pieces[selected]];
+ selected=-1;
+ render();check();
+}
+
+function hint(){
+ if(save.coins<100){
+ $('message').textContent='Yeterli altın yok.';
+ return;
+ }
+ const i=pieces.findIndex((v,k)=>v!==k);
+ if(i===-1)return;
+ const j=pieces.indexOf(i);
+ save.coins-=100;
+ [pieces[i],pieces[j]]=[pieces[j],pieces[i]];
+ selected=-1;
+ render();check();
+}
+
+function preview(){
+ const board=$('board');
+ clearTimeout(timer);
+ board.innerHTML='';
+ board.style.backgroundImage='url('+image+')';
+ board.style.backgroundSize='100% 100%';
+ timer=setTimeout(()=>{
+ board.style.backgroundImage='';
+ render();
+ },2000);
+}
+
+function check(){
+ if(!pieces.every((v,i)=>v===i))return;
+ let reward=0;
+ if(!save.done.includes(current)){
+ save.done.push(current);
+ reward=300;
+ if(save.done.length%10===0)reward+=500;
+ save.coins+=reward;
+ save.next=Math.min(250,Math.max(save.next,current+1));
+ }
+ delete save.boards[current];
+ persist();
+ $('reward').textContent=reward?'+'+reward+' altın kazandın!':'Bölümü tekrar tamamladın!';
+ $('nextButton').hidden=current===250;
+ show('win');
+}
+
+function collection(){
+ show('collection');
+ $('collectionInfo').textContent=save.done.length+' / 250 bölüm tamamlandı.';
+}
+
+persist();
+</script>
+</body>
+</html>
